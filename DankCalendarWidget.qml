@@ -1324,6 +1324,7 @@ PluginComponent {
     horizontalBarPill: Component {
         Item {
             id: hPill
+            visible: root.effectiveVisible
 
             readonly property bool showTitle: !root.hasEvent || root.pillDisplayMode !== "countdownOnly"
             readonly property bool showTime: root.hasEvent && root.pillDisplayMode !== "titleOnly"
@@ -1453,7 +1454,7 @@ PluginComponent {
             // MouseArea it doesn't consume the hover, so the bar pill keeps its
             // own highlight + pointing-hand cursor and its popout click.
             HoverHandler {
-                enabled: root.showTooltip
+                enabled: root.showTooltip && root.effectiveVisible
                 onHoveredChanged: hovered ? root.showEventTooltip(hPill) : root.hideEventTooltip()
             }
 
@@ -1464,6 +1465,7 @@ PluginComponent {
     verticalBarPill: Component {
         Item {
             id: vPill
+            visible: root.effectiveVisible
 
             implicitWidth: vCol.implicitWidth
             implicitHeight: vCol.implicitHeight
@@ -1534,7 +1536,7 @@ PluginComponent {
             // HoverHandler is passive so the bar's own click still opens the
             // popout and the pill keeps its highlight + cursor.
             HoverHandler {
-                enabled: root.showTooltip
+                enabled: root.showTooltip && root.effectiveVisible
                 onHoveredChanged: hovered ? root.showEventTooltip(vPill) : root.hideEventTooltip()
             }
 
