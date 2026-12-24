@@ -148,6 +148,17 @@ PluginSettings {
     }
 
     SliderSetting {
+        settingKey: "upcomingDays"
+        label: "Agenda: Upcoming Count"
+        description: "How many days ahead the count above the agenda covers"
+        defaultValue: 30
+        minimum: 1
+        maximum: 30
+        unit: "days"
+        leftIcon: "event_upcoming"
+    }
+
+    SliderSetting {
         settingKey: "lookAheadDays"
         label: "Look Ahead"
         description: "How many days ahead to check for events"

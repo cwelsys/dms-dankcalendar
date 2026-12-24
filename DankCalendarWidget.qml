@@ -103,11 +103,13 @@ PluginComponent {
         }
         return active || next;
     }
+    readonly property int upcomingDays: pluginData.upcomingDays || agendaFutureDays
     readonly property int upcomingCount: {
         var n = 0;
+        var until = countdownNow + upcomingDays * 86400000;
         for (var i = 0; i < agendaEvents.length; i++) {
             var ev = agendaEvents[i];
-            if (eventDate(ev.end || ev.start, ev.allDay).getTime() >= countdownNow)
+            if (eventDate(ev.end || ev.start, ev.allDay).getTime() >= countdownNow && eventDate(ev.start, ev.allDay).getTime() < until)
                 n++;
 
         }
@@ -921,7 +923,7 @@ PluginComponent {
                     StyledText {
                         text: {
                             if (!root.showTitle)
-                                return root.upcomingCount + " upcoming";
+                                return root.upcomingCount + " in the next " + (root.upcomingDays === 1 ? "day" : root.upcomingDays + " days");
 
                             var date = root.formatLocalDate(new Date(), "dddd, d MMMM");
                             if (root.upcomingCount === 0)
