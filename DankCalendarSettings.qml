@@ -90,6 +90,34 @@ PluginSettings {
         leftIcon: "timelapse"
     }
 
+    ToggleSetting {
+        settingKey: "skipAllDay"
+        label: "Skip All-Day Events"
+        description: "Leave all-day events out of the bar. The agenda still lists them."
+        defaultValue: false
+    }
+
+    ToggleSetting {
+        settingKey: "skipFree"
+        label: "Skip Free Events"
+        description: "Leave events marked as free out of the bar. The agenda still lists them."
+        defaultValue: false
+    }
+
+    StringSetting {
+        settingKey: "skipTitles"
+        label: "Skip These Titles"
+        description: "Comma-separated words or titles to leave out of the bar. The agenda still lists them."
+        placeholder: "Office Hours, Lunch"
+    }
+
+    ToggleSetting {
+        settingKey: "showTitle"
+        label: "Agenda: Show Title"
+        description: "Show the Dank Calendar title above the agenda. The date takes its place when off."
+        defaultValue: true
+    }
+
     SliderSetting {
         settingKey: "agendaPastDays"
         label: "Agenda: Days Back"

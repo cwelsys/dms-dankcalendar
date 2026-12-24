@@ -142,4 +142,13 @@ assert.equal(copy({summary: 42}, '', ''), '42', 'non-string fields are coerced, 
 assert.equal(copy(null, 'Friday', '09:00'), '(untitled)\nFriday · 09:00', 'a missing event never throws');
 assert.equal(copy({summary: 'A', location: ''}, 'D', 'T'), 'A\nD · T', 'an empty location adds no line');
 
+const officeHours = {summary: "Rebecca's Office Hours"};
+assert.equal(U.isSkipped(officeHours, {}), false);
+assert.equal(U.isSkipped(officeHours, {skipTitles: ' , office hours'}), true);
+assert.equal(U.isSkipped(officeHours, {skipTitles: 'lunch'}), false);
+assert.equal(U.isSkipped({}, {skipTitles: 'lunch'}), false);
+assert.equal(U.isSkipped({allDay: true}, {skipAllDay: true}), true);
+assert.equal(U.isSkipped({transparency: 'transparent'}, {skipFree: true}), true);
+assert.equal(U.isSkipped({transparency: 'opaque'}, {skipFree: true, skipAllDay: true}), false);
+
 console.log('calendarUtils tests: ok');

@@ -35,6 +35,9 @@ PluginComponent {
     property int lookAheadDays: pluginData.lookAheadDays || 1
     property int nowWindowMinutes: pluginData.nowWindowMinutes ?? 5
     property bool showTooltip: pluginData.showTooltip ?? true
+    property bool showTitle: pluginData.showTitle ?? true
+    readonly property string skipKey: JSON.stringify([pluginData.skipAllDay, pluginData.skipFree, pluginData.skipTitles])
+    onSkipKeyChanged: Qt.callLater(reloadEvents)
     property real countdownNow: Date.now()
     property real remainingMs: {
         if (!eventStart)
@@ -75,7 +78,7 @@ PluginComponent {
     property real agendaOpenRequestedAt: 0
     // Prefer a timed event in progress; otherwise the next timed event.
     // All-day entries should not hide the next actual appointment.
-    readonly property var highlightedEvent: selectHighlightedEvent(agendaEvents, countdownNow)
+    readonly property var highlightedEvent: selectHighlightedEvent(agendaEvents.filter(ev => !CalendarUtils.isSkipped(ev, pluginData)), countdownNow)
 
     Component.onCompleted: Local.AgendaController.registerRoot(root)
     Component.onDestruction: Local.AgendaController.unregisterRoot(root)
@@ -509,6 +512,11 @@ PluginComponent {
 
         property bool reloadPending: false
         command: ["bash", root.scriptPath, String(root.lookAheadDays), String(root.nowWindowMinutes)]
+        environment: ({
+            "SKIP_ALL_DAY": root.pluginData.skipAllDay ? "1" : "",
+            "SKIP_FREE": root.pluginData.skipFree ? "1" : "",
+            "SKIP_TITLES": String(root.pluginData.skipTitles || "")
+        })
         running: false
         onExited: (exitCode, exitStatus) => {
             console.log("[dankCalendarAgenda] script exited:", exitCode, "summary:", root.eventSummary, "start:", root.eventStart);
@@ -900,7 +908,7 @@ PluginComponent {
                     spacing: 0
 
                     StyledText {
-                        text: "Dank Calendar"
+                        text: root.showTitle ? "Dank Calendar" : root.formatLocalDate(new Date(), "dddd, d MMMM")
                         font.pixelSize: Theme.fontSizeLarge + 2
                         font.weight: Font.Bold
                         color: titleHover.hovered ? Theme.primary : Theme.surfaceText
@@ -908,6 +916,9 @@ PluginComponent {
 
                     StyledText {
                         text: {
+                            if (!root.showTitle)
+                                return root.upcomingCount + " upcoming";
+
                             var date = root.formatLocalDate(new Date(), "dddd, d MMMM");
                             if (root.upcomingCount === 0)
                                 return date;
@@ -943,6 +954,7 @@ PluginComponent {
 
                     DActionButton {
                         iconName: "add"
+                        tooltipText: "New event"
                         onClicked: {
                             root.newEvent();
                             if (popout.closePopout)
@@ -953,12 +965,14 @@ PluginComponent {
 
                     DActionButton {
                         iconName: "sync"
+                        tooltipText: "Sync calendars"
                         iconColor: root.agendaLoading ? Theme.primary : Theme.surfaceText
                         onClicked: root.refreshAll()
                     }
 
                     DActionButton {
                         iconName: "content_copy"
+                        tooltipText: "Copy selected event"
                         visible: root.selectedAgendaEvent() !== null
                         onClicked: root.copyEvent(root.selectedAgendaEvent())
                     }

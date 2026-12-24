@@ -31,14 +31,26 @@ output=$(dcal ipc events.list from="${FROM}" to="${TO}" 2>/dev/null) || {
     exit 0
 }
 
+hidden=$(dcal ipc calendars.list 2>/dev/null | jq -c '(arrays | map(select(.hidden == true).id)) // []' 2>/dev/null) || hidden='[]'
+
 event=$(printf '%s\n' "$output" | jq -c \
+    --argjson hidden "${hidden:-[]}" \
+    --arg skipAllDay "${SKIP_ALL_DAY:-}" \
+    --arg skipFree "${SKIP_FREE:-}" \
+    --arg skipTitles "${SKIP_TITLES:-}" \
     --argjson now "$NOW_EPOCH" \
     --argjson nw "$NOW_WINDOW_SEC" \
     --argjson off "$OFFSET_SEC" '
     def shift: if (.allDay == true) then $off else 0 end;
     def eff: (.start | fromdateiso8601) - shift;
     def effend: ((.end // .start) | fromdateiso8601) - shift;
-    [.events[] | select(
+    ($skipTitles | ascii_downcase | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(. != ""))) as $titles |
+    def skipped:
+        (.calendarId as $id | $hidden | index($id) != null) or
+        ($skipAllDay == "1" and .allDay == true) or
+        ($skipFree == "1" and .transparency == "transparent") or
+        ((.summary // "" | ascii_downcase) as $summary | any($titles[]; . as $title | $summary | contains($title)));
+    [.events[] | select(skipped | not) | select(
         eff > $now or
         ($nw > 0 and
             (eff as $s |

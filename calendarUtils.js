@@ -77,3 +77,12 @@ function eventCopyText(ev, dateText, timeText) {
         lines.push(String(ev.location));
     return lines.join("\n");
 }
+
+function isSkipped(ev, settings) {
+    if (settings.skipAllDay && ev.allDay === true)
+        return true;
+    if (settings.skipFree && ev.transparency === "transparent")
+        return true;
+    var summary = String(ev.summary || "").toLowerCase();
+    return String(settings.skipTitles || "").toLowerCase().split(",").map(title => title.trim()).some(title => title && summary.includes(title));
+}

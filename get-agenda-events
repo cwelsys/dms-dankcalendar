@@ -16,4 +16,8 @@ END_DAY=$(date -d "${TODAY} +${FUTURE_DAYS} days" +%F)
 FROM=$(date -u -d "@$(date -d "${START_DAY}" +%s)" +%Y-%m-%dT%H:%M:%SZ)
 TO=$(date -u -d "@$(date -d "${END_DAY}" +%s)" +%Y-%m-%dT%H:%M:%SZ)
 
-dcal ipc events.list from="${FROM}" to="${TO}" 2>/dev/null || echo '{"events":[]}'
+hidden=$(dcal ipc calendars.list 2>/dev/null | jq -c '(arrays | map(select(.hidden == true).id)) // []' 2>/dev/null) || hidden='[]'
+
+{ dcal ipc events.list from="${FROM}" to="${TO}" 2>/dev/null || echo '{"events":[]}'; } |
+    jq -c --argjson hidden "${hidden:-[]}" '.events |= map(select(.calendarId as $id | $hidden | index($id) == null))' 2>/dev/null ||
+    echo '{"events":[]}'
